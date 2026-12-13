@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arabic-proofreading-tools"
+version = "0.1.0"
+description = "Conservative Arabic proofreading checker: reports suspected issues, never rewrites"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Ahmed Abohosah" }]
+keywords = ["arabic", "proofreading", "lint", "typesetting", "rtl"]
+
+[project.scripts]
+arabic-proofread = "arabic_proofreading:main"
+
+[tool.setuptools]
+py-modules = ["arabic_proofreading"]
