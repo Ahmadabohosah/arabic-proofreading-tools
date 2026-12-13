@@ -1,8 +1,11 @@
 """Tests for arabic_proofreading. Run: python -m unittest -v"""
 
+import os
+import tempfile
 import unittest
+import zipfile
 
-from arabic_proofreading import check_text
+from arabic_proofreading import check_text, read_document
 
 
 def rules(text: str) -> list[str]:
@@ -53,6 +56,44 @@ class TestChecker(unittest.TestCase):
     def test_diacritics_are_preserved_and_not_flagged(self):
         # Vocalised text must not be treated as an error.
         self.assertEqual(rules("قَالَ الطَّالِبُ: الْعِلْمُ نُورٌ."), [])
+
+    def test_space_inside_quotes(self):
+        self.assertIn("space-inside-pair", rules("قال: « العلم نور »."))
+
+    def test_missing_space_before_parenthesis(self):
+        self.assertIn("missing-space-before-parenthesis",
+                      rules("العلم(وهو النور) نافع."))
+
+    def test_typed_ellipsis(self):
+        self.assertIn("typed-ellipsis", rules("ثم قال... وسكت."))
+
+    def test_hyphen_as_dash(self):
+        self.assertIn("hyphen-as-dash", rules("العلم - وهو نور - نافع."))
+
+    def test_wasl_hamza_misspelling(self):
+        self.assertIn("common-misspelling", rules("إسم الطالب أحمد."))
+
+    def test_docx_paragraphs_are_read(self):
+        document_xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<w:document xmlns:w="http://schemas.openxmlformats.org/'
+            'wordprocessingml/2006/main"><w:body>'
+            "<w:p><w:r><w:t>فقرة سليمة.</w:t></w:r></w:p>"
+            "<w:p><w:r><w:t>لاكن هنا خطأ.</w:t></w:r></w:p>"
+            "</w:body></w:document>"
+        )
+        with tempfile.NamedTemporaryFile(suffix=".docx", delete=False) as fh:
+            path = fh.name
+        try:
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr("word/document.xml", document_xml)
+            text = read_document(path)
+        finally:
+            os.unlink(path)
+        self.assertEqual(text.splitlines(),
+                         ["فقرة سليمة.", "لاكن هنا خطأ."])
+        issues = check_text(text)
+        self.assertEqual(issues[0].line, 2)  # paragraph number
 
 
 if __name__ == "__main__":

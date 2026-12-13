@@ -1,5 +1,8 @@
 # Arabic Proofreading Tools — أدوات المراجعة اللغوية العربية
 
+[![tests](https://github.com/Ahmadabohosah/arabic-proofreading-tools/actions/workflows/tests.yml/badge.svg)](https://github.com/Ahmadabohosah/arabic-proofreading-tools/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 أداة مفتوحة المصدر للمراجعة اللغوية العربية **المحافظة**: تُبلِّغ عن
 مواضع يُشتبه في خطئها مع رقم السطر والعمود، و**لا تُغيِّر النص أبدًا**.
 القرار الأخير للمحرِّر دائمًا، لأن كثيرًا من الصيغ العربية تحتمل أكثر
@@ -18,7 +21,9 @@ correct reading, and existing diacritics (tashkeel) are protected.
 - أخطاء إملائية شائعة لا تحتمل وجهًا آخر: «لاكن»، «هاذا»، «انشاء الله»…
 - الكلمة المكررة مرتين متتاليتين
 - اختلاط الأرقام الغربية (0123) والمشرقية (٠١٢٣) في مستند واحد
-- عدم توازن علامات التنصيص والأقواس «» () []
+- عدم توازن علامات التنصيص والأقواس «» () []، والمسافة داخلها
+- غياب مسافة قبل القوس، والنقاط المتتابعة بدل علامة الحذف «…»،
+  والواصلة «-» بدل الشرطة الطويلة «—»
 
 ## الاستعمال / Usage
 
@@ -26,9 +31,15 @@ correct reading, and existing diacritics (tashkeel) are protected.
 
 ```bash
 python arabic_proofreading.py chapter1.txt
-python arabic_proofreading.py --json chapter1.txt chapter2.txt
+python arabic_proofreading.py book.docx
+python arabic_proofreading.py --json chapter1.txt chapter2.docx
 cat text.txt | python arabic_proofreading.py -
 ```
+
+ملفات Word ‏(.docx) مدعومة مباشرة، بما فيها الحواشي، ورقم السطر في
+التقرير هو رقم الفقرة في المستند. سجل التغييرات في
+[CHANGELOG.md](CHANGELOG.md)، ودليل المساهمة في
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 مثال على المخرجات:
 
